@@ -1,0 +1,66 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-create-node-parents-join-table
+      author: auto-navigator
+      comment: "Convert synthetic_nodes from tree (single parent) to DAG (multiple parents)"
+      changes:
+        - createTable:
+            tableName: synthetic_node_parents
+            columns:
+              - column:
+                  name: child_node_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_snp_child
+                    references: synthetic_nodes(id)
+              - column:
+                  name: parent_node_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_snp_parent
+                    references: synthetic_nodes(id)
+        - addPrimaryKey:
+            tableName: synthetic_node_parents
+            columnNames: child_node_id, parent_node_id
+            constraintName: pk_synthetic_node_parents
+        - createIndex:
+            tableName: synthetic_node_parents
+            indexName: idx_snp_child
+            columns:
+              - column:
+                  name: child_node_id
+        - createIndex:
+            tableName: synthetic_node_parents
+            indexName: idx_snp_parent
+            columns:
+              - column:
+                  name: parent_node_id
+
+  - changeSet:
+      id: 006-migrate-parent-data
+      author: auto-navigator
+      comment: "Migrate existing parent_node_id into the join table"
+      changes:
+        - sql:
+            sql: >
+              INSERT INTO synthetic_node_parents (child_node_id, parent_node_id)
+              SELECT id, parent_node_id
+              FROM synthetic_nodes
+              WHERE parent_node_id IS NOT NULL
+
+  - changeSet:
+      id: 006-drop-old-parent-column
+      author: auto-navigator
+      comment: "Drop legacy single-parent column"
+      changes:
+        - dropIndex:
+            tableName: synthetic_nodes
+            indexName: idx_synthetic_nodes_parent
+        - dropForeignKeyConstraint:
+            baseTableName: synthetic_nodes
+            constraintName: fk_syn_node_parent
+        - dropColumn:
+            tableName: synthetic_nodes
+            columnName: parent_node_id

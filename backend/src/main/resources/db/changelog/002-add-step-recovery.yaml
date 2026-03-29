@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-add-step-status-column
+      author: auto-navigator
+      comment: "Step recovery: mark steps as ORIGINAL/POSSIBLY_INCORRECT/POSSIBLY_CORRECT"
+      changes:
+        - addColumn:
+            tableName: workflow_steps
+            columns:
+              - column:
+                  name: step_status
+                  type: varchar(30)
+                  defaultValue: ORIGINAL
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 002-add-parent-step-id
+      author: auto-navigator
+      comment: "Link corrected step to the original step it replaces"
+      changes:
+        - addColumn:
+            tableName: workflow_steps
+            columns:
+              - column:
+                  name: parent_step_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_step_parent
+                    references: workflow_steps(id)
+
+  - changeSet:
+      id: 002-index-step-status
+      author: auto-navigator
+      changes:
+        - createIndex:
+            tableName: workflow_steps
+            indexName: idx_steps_workflow_order_status
+            columns:
+              - column:
+                  name: workflow_id
+              - column:
+                  name: step_order
+              - column:
+                  name: step_status

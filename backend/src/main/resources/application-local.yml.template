@@ -1,0 +1,25 @@
+# Local development profile — copy to application-local.yml and fill in your values.
+# Activate with: SPRING_PROFILES_ACTIVE=local  (or -Dspring.profiles.active=local)
+# application-local.yml is git-ignored; never commit secrets.
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/auto_navigator
+    username: postgres
+    password: postgres
+
+  ai:
+    openai:
+      api-key: sk-...          # your OpenAI API key
+      chat:
+        options:
+          model: gpt-4o-mini   # or gpt-4o, gpt-3.5-turbo, etc.
+          temperature: 1.0
+
+websocket:
+  allowed-origins: http://localhost:3000
+
+logging:
+  level:
+    com.autonavigator: DEBUG
+    org.springframework.web.socket: DEBUG

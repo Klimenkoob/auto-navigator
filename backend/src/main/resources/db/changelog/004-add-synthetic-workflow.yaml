@@ -1,0 +1,159 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-synthetic-workflows
+      author: auto-navigator
+      changes:
+        - createTable:
+            tableName: synthetic_workflows
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: product_key
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: text
+              - column:
+                  name: sample_count
+                  type: int
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_active
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: synthetic_workflows
+            indexName: idx_synthetic_wf_product
+            columns:
+              - column:
+                  name: product_key
+
+  - changeSet:
+      id: 004-create-synthetic-nodes
+      author: auto-navigator
+      changes:
+        - createTable:
+            tableName: synthetic_nodes
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: synthetic_workflow_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_syn_node_workflow
+                    references: synthetic_workflows(id)
+              - column:
+                  name: parent_node_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_syn_node_parent
+                    references: synthetic_nodes(id)
+              - column:
+                  name: step_order
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: action_type
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: url
+                  type: varchar(2048)
+              - column:
+                  name: target_text
+                  type: varchar(500)
+              - column:
+                  name: container_hint
+                  type: varchar(500)
+              - column:
+                  name: css_selector
+                  type: varchar(1000)
+              - column:
+                  name: xpath
+                  type: varchar(1000)
+              - column:
+                  name: element_tag
+                  type: varchar(30)
+              - column:
+                  name: value
+                  type: varchar(2000)
+              - column:
+                  name: event_key
+                  type: varchar(50)
+              - column:
+                  name: is_variable
+                  type: boolean
+                  defaultValueBoolean: false
+              - column:
+                  name: variable_name
+                  type: varchar(255)
+              - column:
+                  name: is_branch_point
+                  type: boolean
+                  defaultValueBoolean: false
+              - column:
+                  name: branch_condition
+                  type: varchar(500)
+              - column:
+                  name: hit_count
+                  type: int
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false
+              - column:
+                  name: moderation_status
+                  type: varchar(30)
+                  defaultValue: PENDING
+                  constraints:
+                    nullable: false
+              - column:
+                  name: semantic_info
+                  type: jsonb
+              - column:
+                  name: select_options
+                  type: jsonb
+        - createIndex:
+            tableName: synthetic_nodes
+            indexName: idx_synthetic_nodes_wf
+            columns:
+              - column:
+                  name: synthetic_workflow_id
+        - createIndex:
+            tableName: synthetic_nodes
+            indexName: idx_synthetic_nodes_parent
+            columns:
+              - column:
+                  name: parent_node_id

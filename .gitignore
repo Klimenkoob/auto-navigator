@@ -1,0 +1,39 @@
+# Gradle — кэш и артефакты (НЕ трогать backend/gradle/wrapper)
+**/.gradle/
+**/build/
+
+# Node
+**/node_modules/
+
+# React (CRA)
+frontend/.env*.local
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Env
+.env
+.env.local
+.env.*.local
+*.pem
+
+# Local Spring profile with secrets (template is tracked, actual file is not)
+**/application-local.yml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IntelliJ / Fleet
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Логи
+*.log
+/frontend/package-lock.json
+/.claude/

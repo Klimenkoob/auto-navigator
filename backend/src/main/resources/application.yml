@@ -1,0 +1,90 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: auto-navigator
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/auto_navigator
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    enabled: true
+
+  # Kafka
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+  # Spring AI reads only spring.ai.* (not replay.*). Set OPENAI_API_KEY or api-key here.
+  ai:
+      api-key: ${OPENAI_API_KEY:sk-placeholder}
+      chat:
+        options:
+          model: gpt-5-mini
+          temperature: 1.0
+
+# WebSocket
+websocket:
+  allowed-origins: ${WS_ALLOWED_ORIGINS:http://localhost:3000}
+
+# Replay settings
+replay:
+  max-retries: 3
+  step-timeout-ms: 10000
+  semantic-match-threshold: 0.3
+
+# Auto-recording settings
+autorecord:
+  kafka:
+    application-id: ${KAFKA_STREAMS_APP_ID:auto-navigator-streams}
+  # Session window inactivity gap — sessions are closed after this much idle time
+  session-window-gap-minutes: ${SESSION_WINDOW_GAP_MINUTES:1}
+
+  # Workflow extraction rules — how to detect start/end of a product workflow inside a session
+  workflow-rules:
+    # Start markers — a workflow begins when ANY of these match.
+    # If multiple starts detected before an end, only the LAST start counts.
+    start-markers:
+      - action: "CLICK"
+        target-text-contains: "Оформить"
+      - action: "CLICK"
+        target-text-contains: "Подать заявку"
+    # End markers (success) — workflow ends successfully when ANY of these match.
+    # Note: "Заявка оформлена" is static text on the done page — nobody clicks on it,
+    # so it never appears as targetText in events. Instead, match the CLICK on the
+    # final submit buttons ("Оформить кредит", "Оформить ипотеку", "Открыть вклад", etc.)
+    success-markers:
+      - action: "CLICK"
+        target-text-contains: "Завершить оформление"
+      - action: "CLICK"
+        target-text-contains: "Завершить открытие"
+    # Timeout — if no success marker within this time from last start, session is discarded
+    timeout-minutes: ${WORKFLOW_TIMEOUT_MINUTES:30}
+
+logging:
+  level:
+    com.autonavigator: DEBUG
+    org.springframework.web.socket: DEBUG
+    org.apache.kafka: WARN

@@ -1,0 +1,160 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-workflows-table
+      author: auto-navigator
+      changes:
+        - createTable:
+            tableName: workflows
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: text
+              - column:
+                  name: status
+                  type: varchar(50)
+                  defaultValue: DRAFT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValueComputed: now()
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  defaultValueComputed: now()
+
+  - changeSet:
+      id: 001-create-workflow-steps-table
+      author: auto-navigator
+      changes:
+        - createTable:
+            tableName: workflow_steps
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: workflow_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_step_workflow
+                    references: workflows(id)
+              - column:
+                  name: step_order
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: action_type
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: url
+                  type: text
+              - column:
+                  name: target_text
+                  type: text
+              - column:
+                  name: container_hint
+                  type: text
+              - column:
+                  name: css_selector
+                  type: text
+              - column:
+                  name: xpath
+                  type: text
+              - column:
+                  name: element_tag
+                  type: varchar(50)
+              - column:
+                  name: value
+                  type: text
+              - column:
+                  name: key
+                  type: varchar(50)
+              - column:
+                  name: is_variable
+                  type: boolean
+                  defaultValueBoolean: false
+              - column:
+                  name: variable_name
+                  type: varchar(255)
+              - column:
+                  name: semantic_info
+                  type: jsonb
+              - column:
+                  name: select_options
+                  type: jsonb
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValueComputed: now()
+
+  - changeSet:
+      id: 001-create-workflow-steps-index
+      author: auto-navigator
+      changes:
+        - createIndex:
+            tableName: workflow_steps
+            indexName: idx_steps_workflow_order
+            columns:
+              - column:
+                  name: workflow_id
+              - column:
+                  name: step_order
+
+  - changeSet:
+      id: 001-create-replay-sessions-table
+      author: auto-navigator
+      changes:
+        - createTable:
+            tableName: replay_sessions
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: workflow_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_session_workflow
+                    references: workflows(id)
+              - column:
+                  name: status
+                  type: varchar(50)
+                  defaultValue: PENDING
+                  constraints:
+                    nullable: false
+              - column:
+                  name: current_step_index
+                  type: int
+                  defaultValueNumeric: 0
+              - column:
+                  name: variables
+                  type: jsonb
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValueComputed: now()
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  defaultValueComputed: now()

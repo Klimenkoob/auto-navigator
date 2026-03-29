@@ -1,0 +1,56 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-drop-old-tables
+      author: auto-navigator
+      comment: "Drop old workflow/step tables replaced by synthetic_workflows/synthetic_nodes"
+      changes:
+        - dropTable:
+            tableName: replay_sessions
+            cascadeConstraints: true
+        - dropTable:
+            tableName: workflow_steps
+            cascadeConstraints: true
+        - dropTable:
+            tableName: workflows
+            cascadeConstraints: true
+
+  - changeSet:
+      id: 005-recreate-replay-sessions
+      author: auto-navigator
+      comment: "Recreate replay_sessions referencing synthetic_workflows with current_node_id"
+      changes:
+        - createTable:
+            tableName: replay_sessions
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: workflow_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_session_synthetic_workflow
+                    references: synthetic_workflows(id)
+              - column:
+                  name: status
+                  type: varchar(50)
+                  defaultValue: PENDING
+                  constraints:
+                    nullable: false
+              - column:
+                  name: current_node_id
+                  type: uuid
+              - column:
+                  name: variables
+                  type: jsonb
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValueComputed: now()
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  defaultValueComputed: now()

@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-drop-step-order
+      author: auto-navigator
+      comment: "Remove step_order column — ordering is now determined by DAG topology, not a sequential counter"
+      changes:
+        - dropColumn:
+            tableName: synthetic_nodes
+            columnName: step_order
