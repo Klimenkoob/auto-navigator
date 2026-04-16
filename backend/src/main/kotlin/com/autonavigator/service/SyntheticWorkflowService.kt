@@ -142,9 +142,10 @@ class SyntheticWorkflowService(
             when (current.actionType) {
                 // -- Consecutive CLICKs on the same element -> keep first --
                 ActionType.CLICK -> {
-                    // Look ahead: if next is INPUT/SELECT_CHANGE/KEY_PRESS on the same field,
-                    // skip this CLICK (it's just a focus event)
-                    val next = events.getOrNull(i + 1)
+                    // Look ahead: if next meaningful event is INPUT/SELECT_CHANGE/KEY_PRESS
+                    // on the same field, skip this CLICK (it's just a focus event).
+                    // Skip over NAVIGATION events that may sit between CLICK and INPUT.
+                    val next = findNextMeaningfulEvent(events, i)
                     if (next != null &&
                         (next.actionType == ActionType.INPUT ||
                          next.actionType == ActionType.SELECT_CHANGE ||
@@ -223,6 +224,15 @@ class SyntheticWorkflowService(
     /** Identity key for an event: action + target + selector */
     private fun eventKey(e: RawEventDto): String =
         "${e.actionType}|${e.targetText ?: ""}|${e.cssSelector ?: ""}"
+
+    /** Find the next event that is not NAVIGATION, starting from index after [fromIndex]. */
+    private fun findNextMeaningfulEvent(events: List<RawEventDto>, fromIndex: Int): RawEventDto? {
+        var j = fromIndex + 1
+        while (j < events.size && events[j].actionType == ActionType.NAVIGATION) {
+            j++
+        }
+        return events.getOrNull(j)
+    }
 
     /** Check if two events target the same form field */
     private fun sameField(a: RawEventDto, b: RawEventDto): Boolean {
